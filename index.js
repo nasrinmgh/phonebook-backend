@@ -3,6 +3,8 @@ const express = require("express");
 const morgan = require("morgan");
 const cors = require("cors");
 let persons = require("./api");
+const mongoose = require("mongoose");
+const Person = require("./models/persons");
 
 const app = express();
 const PORT = process.env.PORT || 3002;
@@ -74,6 +76,15 @@ app.post("/api/persons", (reqeust, response) => {
   response.json(person);
 });
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+mongoose
+  .connect(process.env.MONGODB_URI)
+  .then(() => {
+    console.log("Connected to MongoDB");
+
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error("Error connecting to MongoDB:", error.message);
+  });
